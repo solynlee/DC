@@ -44,24 +44,24 @@
 
         <template v-for="item in navItems" :key="item.path">
           <!-- 有子菜单的项目 -->
-          <CustomSubMenu v-if="item.children && item.children.length > 0" :key="item.path + activeMenuItem"
-            :index="item.path" class="dc-submenu" :data-submenu-id="item.path" :title="$t(item.label)">
-            <template #title>{{ $t(item.label) }}</template>
+          <CustomSubMenu v-if="item.childrens && item.childrens.length > 0" :key="item.path + activeMenuItem"
+            :index="item.path" class="dc-submenu" :data-submenu-id="item.path" :title="item.menuName">
+            <template #title>{{ item.menuName }}</template>
             <!-- 父级菜单作为第一个子菜单项 - 只有当当前页面是父菜单页面时才激活 -->
             <CustomMenuItem :index="item.path" class="dc-submenu-item dc-parent-item"
               :class="{ 'is-parent-only': activeMenuItem === item.path }" :data-submenu-parent="item.path">
-              {{ $t(item.label) }}
+              {{ item.menuName }}
             </CustomMenuItem>
             <!-- 其他子菜单项 -->
-            <CustomMenuItem v-for="child in item.children" :key="child.path" :index="child.path" class="dc-submenu-item"
-              :data-submenu-parent="item.path">
-              {{ $t(child.label) }}
+            <CustomMenuItem v-for="child in item.childrens" :key="child.path" :index="child.path"
+              class="dc-submenu-item" :data-submenu-parent="child.path">
+              {{ child.menuName }}
             </CustomMenuItem>
           </CustomSubMenu>
 
           <!-- 普通菜单项 -->
           <CustomMenuItem v-else :index="item.path" class="dc-menu-item">
-            {{ $t(item.label) }}
+            {{ item.menuName }}
           </CustomMenuItem>
         </template>
       </CustomMenu>
@@ -78,24 +78,24 @@
 
           <template v-for="item in navItems" :key="item.path">
             <!-- 有子菜单的项目 -->
-            <CustomSubMenu v-if="item.children && item.children.length > 0" :key="item.path + activeMenuItem"
-              :index="item.path" class="dc-mobile-submenu" :title="$t(item.label)">
-              <template #title>{{ $t(item.label) }}</template>
+            <CustomSubMenu v-if="item.childrens && item.childrens.length > 0" :key="item.path + activeMenuItem"
+              :index="item.path" class="dc-mobile-submenu" :title="item.menuName">
+              <template #title> {{ item.menuName }}</template>
               <!-- 父级菜单作为第一个子菜单项 - 只有当当前页面是父菜单页面时才激活 -->
               <CustomMenuItem :index="item.path" class="dc-mobile-submenu-item dc-parent-item"
                 :class="{ 'is-parent-only': activeMenuItem === item.path }">
-                {{ $t(item.label) }}
+                {{ item.menuName }}
               </CustomMenuItem>
               <!-- 其他子菜单项 -->
-              <CustomMenuItem v-for="child in item.children" :key="child.path" :index="child.path"
+              <CustomMenuItem v-for="child in item.childrens" :key="child.path" :index="child.path"
                 class="dc-mobile-submenu-item">
-                {{ $t(child.label) }}
+                {{ item.menuName }}
               </CustomMenuItem>
             </CustomSubMenu>
 
             <!-- 普通菜单项 -->
             <CustomMenuItem v-else :index="item.path" class="dc-mobile-menu-item">
-              {{ $t(item.label) }}
+              {{ item.menuName }}
             </CustomMenuItem>
           </template>
         </CustomMenu>
@@ -114,6 +114,8 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { type LanguageCode } from '@/utils/language'
 import { useLanguageStore } from '@/stores/language'
+import { useCustomApiWithAutoRefresh } from '@/utils/useAutoRefreshApi'
+import api from '@/utils/http'
 
 // 导入自定义菜单组件
 import CustomMenu from '@/components/CustomMenu.vue'
@@ -284,44 +286,57 @@ onUnmounted(() => {
 
 // 检查菜单项是否有激活的子项
 // const hasActiveChild = (item: any) => {
-//   if (!item.children) return false
+//   if (!item.childrens) return false
 //   const activePath = getActiveMenuPath(currentPath.value)
-//   return item.children.some((child: any) => activePath === child.path)
+//   return item.childrens.some((child: any) => activePath === child.path)
 // }
 
 // 监听路由变化（路由变化时通过 @click="closeMobileMenu" 自动处理）
 
-const navItems = [
-  { path: '/', label: 'nav.home' },
-  {
-    path: '/strategy',
-    label: 'nav.strategy',
-    children: [
-      { path: '/strategy/office', label: 'nav.office' },
-      { path: '/strategy/EAM', label: 'nav.EAM' },
-      { path: '/strategy/trust', label: 'nav.trust' },
-      { path: '/strategy/business', label: 'nav.business' },
-      { path: '/strategy/company', label: 'nav.company' },
-      { path: '/strategy/planning', label: 'nav.planning' },
-      { path: '/strategy/services', label: 'nav.services' },
-      { path: '/strategy/other', label: 'nav.other' }
-    ]
-  },
-  { path: '/insights', label: 'nav.insights' },
-  { path: '/news', label: 'nav.news' },
-  { path: '/careers', label: 'nav.careers' },
-  {
-    path: '/about',
-    label: 'nav.about',
-    children: [
-      { path: '/about/proposition', label: 'nav.proposition' },
-      { path: '/about/team', label: 'nav.team' },
-      { path: '/about/value', label: 'nav.value' },
-      { path: '/about/licenses', label: 'nav.license' }
-    ]
-  },
-  { path: '/contact', label: 'nav.contact' }
-]
+// const navItems = [
+//   { path: '/', label: 'nav.home' },
+//   {
+//     path: '/strategy',
+//     label: 'nav.strategy',
+//     childrens: [
+//       { path: '/strategy/office', label: 'nav.office' },
+//       { path: '/strategy/EAM', label: 'nav.EAM' },
+//       { path: '/strategy/trust', label: 'nav.trust' },
+//       { path: '/strategy/business', label: 'nav.business' },
+//       { path: '/strategy/company', label: 'nav.company' },
+//       { path: '/strategy/planning', label: 'nav.planning' },
+//       { path: '/strategy/services', label: 'nav.services' },
+//       { path: '/strategy/other', label: 'nav.other' }
+//     ]
+//   },
+//   { path: '/insights', label: 'nav.insights' },
+//   { path: '/news', label: 'nav.news' },
+//   { path: '/careers', label: 'nav.careers' },
+//   {
+//     path: '/about',
+//     label: 'nav.about',
+//     childrens: [
+//       { path: '/about/proposition', label: 'nav.proposition' },
+//       { path: '/about/team', label: 'nav.team' },
+//       { path: '/about/value', label: 'nav.value' },
+//       { path: '/about/licenses', label: 'nav.license' }
+//     ]
+//   },
+//   { path: '/contact', label: 'nav.contact' }
+// ]
+// 新闻数据
+interface navItem {
+
+  childrens: navItem[],
+  path: string
+  menuName: string
+}
+
+
+const { data: navItems } = useCustomApiWithAutoRefresh<navItem[]>(() => api.get({
+  url: '/api/front/menu/list',
+}))
+
 
 </script>
 

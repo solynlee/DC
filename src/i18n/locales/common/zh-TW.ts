@@ -30,7 +30,7 @@ export default {
     proposition: '核心價值主張',
     team: '管理團隊',
     value: '資質與合規',
-    license: '營業執照',
+    license: '牌照',
   },
   footer: {
     btn: '免責聲明',

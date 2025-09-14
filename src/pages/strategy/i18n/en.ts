@@ -2,8 +2,8 @@ export default {
   pages: {
     strategy: {
       title: 'Investment Strategy',
-      title1: 'Investment Strategy',
-      title2: '',
+      title1: '',
+      title2: 'Investment Strategy',
       description: `The company adheres to "Virtue in the World, Talent in all Directions", leveraging rich industry experience, global premium resources, advanced technology systems, and integrating professional legal, taxation, and accounting teams. While empowering clients' capital deployment, DC Wealth Group balances risk and return, obtains benefits, achieves wealth management goals. Ultimately, we strive to preserve capital and perpetuate value across generations for both families and corporations.`,
       wealthManagement: {
         title: 'Wealth Management in DC Wealth Group',
