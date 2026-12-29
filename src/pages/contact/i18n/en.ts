@@ -15,6 +15,7 @@ export default {
       "address1": "Room 1210-12, 12/F, Nan Fung Tower, 88 Connaught Road Central, Hong Kong",
       "address2": "Room 2602-2605, Block Two, Harbour House, 25 Canton Road, Tsim Sha Tsui, Hong Kong",
       "form": {
+        "secureOnly": "Please use the phone number or email above. The form requires a secure connection.",
         "name": "Name",
         "telephone": "Telephone number",
         "message": "Leave a message",

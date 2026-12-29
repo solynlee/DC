@@ -58,45 +58,52 @@
 
                   <div class="grid grid-cols-3 gap-8">
                     <!-- 桌面端动态新闻卡片 -->
-                    <div v-for="item in newsData" :key="item.id" :class="[
-                      'group rounded-lg overflow-hidden cursor-pointer safari-optimized',
-                      isSafari
-                        ? 'safari-gradient-bg safari-hover-safe safari-card-scale'
-                        : 'bg-gradient-to-b from-white/20 via-[#072867]/80 to-[#072867] backdrop-blur-sm hover:from-white/30 hover:via-[#072867]/90 hover:to-[#072867] transition-all duration-300 hover:transform hover:scale-105'
-                    ]" @click="handleNewsClick(item.articleCode)">
-                      <div :class="[
-                        'overflow-hidden',
-                        isSafari ? 'safari-image-container' : 'aspect-[4/3]'
-                      ]">
-                        <img :src="item.conver" :alt="item.title" :class="[
-                          'w-full object-cover',
-                          isSafari ? 'safari-image-style' : 'h-full'
-                        ]">
-                      </div>
-                      <div class="p-6">
-                        <div class="w-8 h-1 bg-[#A37B24] mb-3"></div>
-
-                        <h4 class="text-lg font-bold text-white mb-3 line-clamp-2 leading-tight">
-                          {{ item.title }}
-                        </h4>
-
-                        <p class="text-white/80 text-sm leading-relaxed mb-4 line-clamp-2">
-                          {{ item.summary }}
-                        </p>
-
-                        <div class="flex items-center justify-between">
-                          <button
-                            class="group/btn flex items-center text-white font-medium hover:text-yellow-400 transition-colors duration-300 text-sm">
-                            <span>{{ t('pages.news.btn') }}</span>
-                            <svg class="w-3 h-3 ml-1 group-hover/btn:translate-x-1 transition-transform duration-300"
-                              fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
-                              </path>
-                            </svg>
-                          </button>
-                        </div>
-                      </div>
+                    <div v-if="error" class="col-span-full text-center text-white" role="alert">
+                      {{ t('common.error') }}
+                      <button class="ml-4 underline" @click="refresh">{{ t('common.retry') }}</button>
                     </div>
+                    <p v-else-if="!newsData" class="col-span-full text-center text-white" role="status">{{ t('common.loading') }}</p>
+                    <template v-else>
+                      <RouterLink v-for="item in newsData" :key="item.articleCode" :class="[
+                        'group rounded-lg overflow-hidden cursor-pointer safari-optimized',
+                        isSafari
+                          ? 'safari-gradient-bg safari-hover-safe safari-card-scale'
+                          : 'bg-gradient-to-b from-white/20 via-[#072867]/80 to-[#072867] backdrop-blur-sm hover:from-white/30 hover:via-[#072867]/90 hover:to-[#072867] transition-all duration-300 hover:transform hover:scale-105'
+                      ]" :to="{ name: 'newsDetail', query: { code: item.articleCode } }" :aria-label="item.title">
+                        <div :class="[
+                          'overflow-hidden',
+                          isSafari ? 'safari-image-container' : 'aspect-[4/3]'
+                        ]">
+                          <img :src="item.conver" :alt="item.title" :class="[
+                            'w-full object-cover',
+                            isSafari ? 'safari-image-style' : 'h-full'
+                          ]">
+                        </div>
+                        <div class="p-6">
+                          <div class="w-8 h-1 bg-[#A37B24] mb-3"></div>
+
+                          <h4 class="text-lg font-bold text-white mb-3 line-clamp-2 leading-tight">
+                            {{ item.title }}
+                          </h4>
+
+                          <p class="text-white/80 text-sm leading-relaxed mb-4 line-clamp-2">
+                            {{ item.summary }}
+                          </p>
+
+                          <div class="flex items-center justify-between">
+                            <span
+                              class="group/btn flex items-center text-white font-medium hover:text-yellow-400 transition-colors duration-300 text-sm">
+                              <span>{{ t('pages.news.btn') }}</span>
+                              <svg class="w-3 h-3 ml-1 group-hover/btn:translate-x-1 transition-transform duration-300"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                                </path>
+                              </svg>
+                            </span>
+                          </div>
+                        </div>
+                      </RouterLink>
+                    </template>
                   </div>
 
                 </div>
@@ -117,12 +124,12 @@ import Container from '@/components/Container.vue'
 // 导入图片
 import newsBgImage from '@/assets/images/news/bg.png'
 
-import router from '@/router'
 import { useCustomApiWithAutoRefresh } from '@/utils/useAutoRefreshApi'
 import api from '@/utils/http'
 import { useI18n } from 'vue-i18n'
 import { computed } from 'vue'
 
+defineOptions({ name: 'NewsList' })
 const { t } = useI18n()
 
 // Safari检测计算属性
@@ -143,21 +150,13 @@ interface NewsItem {
   articleCode: string
 }
 
-const { data: newsData } = useCustomApiWithAutoRefresh<NewsItem[]>(() => api.get({
+const { data: newsData, error, refresh } = useCustomApiWithAutoRefresh<NewsItem[]>(() => api.get({
   url: '/article/list',
   params: {
     column: 'news',
     count: 3
   }
 }))
-
-
-// 新闻点击处理
-const handleNewsClick = (code: string) => {
-  router.push({ name: 'newsDetail', query: { code } })
-}
-
-// 新闻数据已准备就绪
 </script>
 
 <style scoped>

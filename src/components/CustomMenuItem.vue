@@ -1,12 +1,14 @@
 <template>
-  <li :class="menuItemClass" role="menuitem" tabindex="0" @click="handleClick" @keydown.enter="handleClick"
+  <li :class="menuItemClass" role="menuitem" :tabindex="disabled ? -1 : 0"
+    :aria-current="isActive ? 'page' : undefined" @click="handleClick" @keydown.enter="handleClick"
     @keydown.space.prevent="handleClick">
     <slot></slot>
   </li>
 </template>
 
 <script setup lang="ts">
-import { computed, inject, useAttrs } from 'vue'
+import { computed, inject } from 'vue'
+import { menuKey } from './CustomMenu.vue'
 
 interface Props {
   index: string
@@ -17,34 +19,8 @@ const props = withDefaults(defineProps<Props>(), {
   disabled: false
 })
 
-const context = inject('customMenuContext') as any
-
-const isActive = computed(() => {
-  // 检查完整路径匹配（用于子菜单项和父菜单项当页面正好是父菜单页面时）
-  if (context?.activeIndex === props.index) {
-    console.log(`MenuItem ${props.index}: active (full path match)`)
-    return true
-  }
-
-  // 对于有子菜单的父菜单项，只有当当前页面正好是父菜单页面时才激活
-  // 这种情况通过is-parent-only类来标识
-  const attrs = useAttrs()
-  const hasParentOnlyClass = (attrs.class as string)?.includes('is-parent-only')
-  if (hasParentOnlyClass && context?.activeIndex === props.index) {
-    console.log(`MenuItem ${props.index}: active (parent-only mode)`)
-    return true
-  }
-
-  // 检查映射路径匹配（用于详情页激活父级菜单）
-  const mappedActive = context?.mappedActiveMenu || ''
-  if (mappedActive && mappedActive === props.index) {
-    console.log(`MenuItem ${props.index}: active (mapped path match)`)
-    return true
-  }
-
-  console.log(`MenuItem ${props.index}: not active (activeIndex=${context?.activeIndex}, mappedActive=${mappedActive}, hasParentOnly=${hasParentOnlyClass})`)
-  return false
-})
+const context = inject(menuKey)
+const isActive = computed(() => context?.activeIndex === props.index)
 
 const menuItemClass = computed(() => [
   'custom-menu-item',

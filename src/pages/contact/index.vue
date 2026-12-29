@@ -96,36 +96,39 @@
           <p class="text-3xl font-bold text-[#082867] flex-1">{{
             t('pages.contact.title') }}</p>
         </div>
-        <div class="bg-white h-12 flex items-center px-4 border border-[#D0E0ED] mt-6">
-          <span class="text-xl font-bold flex-shrink-0">{{ t('pages.contact.form.name')
-            }}：</span>
-          <input v-model="formData.name"
-            class="flex-1 border-none outline-none bg-transparent text-[#072867] placeholder-gray-500 text-lg min-w-0 ml-2"
-            type="text" :placeholder="t('pages.contact.form.name')" :disabled="isSubmitting">
-        </div>
-        <div class="bg-white h-12 flex items-center px-4 border border-[#D0E0ED] mt-6">
-          <span class="text-xl font-bold flex-shrink-0">{{ t('pages.contact.form.telephone')
-            }}：</span>
-          <input v-model="formData.telePhone"
-            class="flex-1 border-none outline-none bg-transparent text-[#072867] placeholder-gray-500 text-lg min-w-0 ml-2"
-            type="tel" :placeholder="t('pages.contact.form.telephone')" :disabled="isSubmitting">
-        </div>
-        <div class="bg-white h-24 flex items-start px-4 py-3 border border-[#D0E0ED] mt-6">
-          <span class="text-xl font-bold flex-shrink-0">{{
-            t('pages.contact.form.message')
-            }}：</span>
-          <textarea v-model="formData.message"
-            class="flex-1 border-none outline-none bg-transparent text-[#072867] placeholder-gray-500 text-lg min-w-0 resize-none h-full ml-2"
-            :placeholder="t('pages.contact.form.message')" :disabled="isSubmitting"></textarea>
-        </div>
-        <div class="flex flex-row gap-4 items-center justify-center mt-10">
+        <p v-if="!secureContext">{{ t("pages.contact.form.secureOnly") }}</p>
+        <template v-else>
+          <div class="bg-white h-12 flex items-center px-4 border border-[#D0E0ED] mt-6">
+            <span class="text-xl font-bold flex-shrink-0">{{ t('pages.contact.form.name')
+              }}：</span>
+            <input v-model="formData.name"
+              class="flex-1 border-none outline-none bg-transparent text-[#072867] placeholder-gray-500 text-lg min-w-0 ml-2"
+              type="text" :placeholder="t('pages.contact.form.name')" :disabled="isSubmitting">
+          </div>
+          <div class="bg-white h-12 flex items-center px-4 border border-[#D0E0ED] mt-6">
+            <span class="text-xl font-bold flex-shrink-0">{{ t('pages.contact.form.telephone')
+              }}：</span>
+            <input v-model="formData.telePhone"
+              class="flex-1 border-none outline-none bg-transparent text-[#072867] placeholder-gray-500 text-lg min-w-0 ml-2"
+              type="tel" :placeholder="t('pages.contact.form.telephone')" :disabled="isSubmitting">
+          </div>
+          <div class="bg-white h-24 flex items-start px-4 py-3 border border-[#D0E0ED] mt-6">
+            <span class="text-xl font-bold flex-shrink-0">{{
+              t('pages.contact.form.message')
+              }}：</span>
+            <textarea v-model="formData.message"
+              class="flex-1 border-none outline-none bg-transparent text-[#072867] placeholder-gray-500 text-lg min-w-0 resize-none h-full ml-2"
+              :placeholder="t('pages.contact.form.message')" :disabled="isSubmitting"></textarea>
+          </div>
+          <div class="flex flex-row gap-4 items-center justify-center mt-10">
 
-          <button @click="submitForm" :disabled="isSubmitting"
-            :class="{ 'opacity-50 cursor-not-allowed': isSubmitting }"
-            class="w-100 h-10 bg-[#A37B24] text-white text-xl flex items-center justify-center hover:bg-[#8B6B1F] transition-colors duration-200 cursor-pointer">
-            {{ isSubmitting ? t('pages.contact.form.submitting') : t('pages.contact.form.submit') }}
-          </button>
-        </div>
+            <button @click="submitForm" :disabled="isSubmitting"
+              :class="{ 'opacity-50 cursor-not-allowed': isSubmitting }"
+              class="w-100 h-10 bg-[#A37B24] text-white text-xl flex items-center justify-center hover:bg-[#8B6B1F] transition-colors duration-200 cursor-pointer">
+              {{ isSubmitting ? t('pages.contact.form.submitting') : t('pages.contact.form.submit') }}
+            </button>
+          </div>
+        </template>
       </Container>
     </div>
   </section>
@@ -140,6 +143,7 @@ import { useI18n } from 'vue-i18n'
 import api from '@/utils/http'
 import Container from '@/components/Container.vue'
 const { t } = useI18n()
+const secureContext = window.isSecureContext
 
 // 表单数据
 const formData = ref({

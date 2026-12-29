@@ -31,8 +31,8 @@
         <!-- 财富管理服务区域 -->
         <div class=" mt-12">
           <div class="flex gap-4  text-white">
-            <div class="flex-1 relative h-134 cursor-pointer hover:scale-105 hover:z-10 transition-all duration-300"
-              @click="router.push('/strategy/office')">
+            <RouterLink class="flex-1 relative h-134 cursor-pointer motion-safe:hover:scale-[1.02] hover:z-10 transition-transform duration-200"
+              to="/strategy/office">
               <img src="@/assets/images/strategy/1.png" alt="" srcset="" class="w-full h-full object-cover rounded-lg">
               <div class="absolute top-30 right-0 w-2/5 h-full pl-8 pr-8 ">
 
@@ -44,9 +44,9 @@
                 <p class="text-lg opacity-60 leading-relaxed text-algin-justify">
                   {{ t('pages.strategy.wealthManagement.familyOffice.content') }}</p>
               </div>
-            </div>
-            <div class="relative min-h-[400px]   cursor-pointer hover:scale-105 hover:z-10 transition-all duration-300"
-              @click="router.push('/strategy/EAM')">
+            </RouterLink>
+            <RouterLink class="relative min-h-[400px]   cursor-pointer motion-safe:hover:scale-[1.02] hover:z-10 transition-transform duration-200"
+              to="/strategy/EAM">
               <img src="@/assets/images/strategy/2.png" alt="" srcset="" class="w-91 h-134 object-cover rounded-lg">
               <!-- px-2改px-8 -->
               <div class="absolute top-30 left-0 w-full px-8">
@@ -61,7 +61,7 @@
                   {{ t('pages.strategy.wealthManagement.externalAssetMgmt.content') }}</p>
               </div>
 
-            </div>
+            </RouterLink>
           </div>
 
         </div>
@@ -80,9 +80,9 @@
         <div class=" mt-6">
           <!-- 桌面端布局 -->
           <div class="flex gap-4 w-full  text-white">
-            <div
-              class="flex-1 relative min-h-[400px] h-134 cursor-pointer hover:scale-105 hover:z-10 transition-all duration-300"
-              @click="router.push('/strategy/business')">
+            <RouterLink
+              class="flex-1 relative min-h-[400px] h-134 cursor-pointer motion-safe:hover:scale-[1.02] hover:z-10 transition-transform duration-200"
+              to="/strategy/business">
               <img src="@/assets/images/strategy/4.png" alt="" srcset="" class="w-full h-full object-cover rounded-lg">
               <div class="absolute top-30 right-0 w-2/5 h-full px-8 ">
 
@@ -94,9 +94,9 @@
                 <p class="text-xl opacity-60 leading-relaxed text-algin-justify">
                   {{ t('pages.strategy.insuranceBrokers.personalBusiness.content') }}</p>
               </div>
-            </div>
-            <div class="relative min-h-[400px]  cursor-pointer hover:scale-105 hover:z-10 transition-all duration-300"
-              @click="router.push('/strategy/company')">
+            </RouterLink>
+            <RouterLink class="relative min-h-[400px]  cursor-pointer motion-safe:hover:scale-[1.02] hover:z-10 transition-transform duration-200"
+              to="/strategy/company">
               <img src="@/assets/images/strategy/5.png" alt="" srcset="" class="w-91 h-134 object-cover rounded-lg">
               <div class="absolute top-30 left-0 w-full px-8 ">
                 <div class="h-30">
@@ -110,7 +110,7 @@
                 <p class="text-lg opacity-60 leading-relaxed text-left text-algin-justify">
                   {{ t('pages.strategy.insuranceBrokers.corporateBusiness.content') }}</p>
               </div>
-            </div>
+            </RouterLink>
           </div>
         </div>
         <div class=" mt-20 px-10" id="offshore-family-trust">
@@ -126,9 +126,9 @@
         <div class=" mt-6">
           <!-- 桌面端布局 -->
           <div class="flex gap-4 w-full text-white">
-            <div
-              class="flex-1 relative min-h-[400px] h-134 cursor-pointer hover:scale-105 hover:z-10 transition-all duration-300"
-              @click="router.push('/strategy/trust')">
+            <RouterLink
+              class="flex-1 relative min-h-[400px] h-134 cursor-pointer motion-safe:hover:scale-[1.02] hover:z-10 transition-transform duration-200"
+              to="/strategy/trust">
               <img src="@/assets/images/strategy/9.png" alt="" srcset="" class="w-full h-full object-cover rounded-lg">
               <div class="absolute top-30  right-0 w-2/5 h-full pl-8 pr-8">
 
@@ -140,9 +140,9 @@
                 <p class="text-xl opacity-60 leading-relaxed text-algin-justify">
                   {{ t('pages.strategy.offshoreFamilyTrust.offshoreFamilyTrust.content') }}</p>
               </div>
-            </div>
-            <div class="relative min-h-[400px]  cursor-pointer hover:scale-105 hover:z-10 transition-all duration-300"
-              @click="router.push('/strategy/services')">
+            </RouterLink>
+            <RouterLink class="relative min-h-[400px]  cursor-pointer motion-safe:hover:scale-[1.02] hover:z-10 transition-transform duration-200"
+              to="/strategy/services">
               <img src="@/assets/images/strategy/10.png" alt="" srcset="" class=" h-134 w-91 object-cover rounded-lg">
               <div class="absolute top-30 left-0 w-full px-8">
                 <div class="h-30">
@@ -155,7 +155,7 @@
                 <p class="text-lg opacity-60 leading-relaxed text-left text-algin-justify"> {{
                   t('pages.strategy.offshoreFamilyTrust.secretarialServices.content') }}</p>
               </div>
-            </div>
+            </RouterLink>
           </div>
 
         </div>
@@ -175,9 +175,9 @@
         <div class=" mt-6 mb-20">
           <!-- 桌面端布局 -->
           <div class="flex gap-4 w-full text-white">
-            <div
-              class="flex-1 relative min-h-[400px] h-134 cursor-pointer hover:scale-105 hover:z-10 transition-all duration-300"
-              @click="router.push('/strategy/planning')">
+            <RouterLink
+              class="flex-1 relative min-h-[400px] h-134 cursor-pointer motion-safe:hover:scale-[1.02] hover:z-10 transition-transform duration-200"
+              to="/strategy/planning">
               <img src="@/assets/images/strategy/6.png" alt="" srcset="" class="w-full h-full object-cover rounded-lg">
               <div class="absolute top-30 right-0 w-2/5 h-full px-8">
 
@@ -189,10 +189,10 @@
                 <p class="text-xl opacity-60 leading-relaxed text-algin-justify">
                   {{ t('pages.strategy.nonFinancialServices.identityPlanning.content') }}</p>
               </div>
-            </div>
+            </RouterLink>
 
-            <div class=" relative min-h-[400px]  cursor-pointer hover:scale-105 hover:z-10 transition-all duration-300"
-              @click="router.push('/strategy/other')">
+            <RouterLink class=" relative min-h-[400px]  cursor-pointer motion-safe:hover:scale-[1.02] hover:z-10 transition-transform duration-200"
+              to="/strategy/other">
               <img src="@/assets/images/strategy/8.png" alt="" srcset="" class="w-91 h-134  object-cover rounded-lg">
               <div class="absolute top-30 left-0 w-full leading-tight px-8">
                 <div class="h-30">
@@ -206,7 +206,7 @@
                 <p class="text-lg opacity-60 leading-relaxed text-left text-algin-justify"> {{
                   t('pages.strategy.nonFinancialServices.otherValueAddedServices.content') }}</p>
               </div>
-            </div>
+            </RouterLink>
           </div>
 
           <!-- 移动端布局：保持PC端结构，垂直排列 -->
@@ -220,11 +220,9 @@
 <script setup lang="ts">
 import PageWrapper from '@/components/PageWrapper.vue'
 import Container from '@/components/Container.vue'
-import { useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
 const { t } = useI18n()
-const router = useRouter()
 </script>
 
 

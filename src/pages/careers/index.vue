@@ -11,26 +11,26 @@
             {{ t('pages.careers.subtitle') }}<br></br> {{ t('pages.careers.subtitle2') }}</p>
 
           <!-- 搜索区域 -->
-          <div class="flex flex-row w-full max-w-2xl">
+          <form class="flex flex-row w-full max-w-2xl" role="search" @submit.prevent="performSearch">
             <!-- 输入容器 -->
-            <div class="flex items-center bg-white px-4 gap-2 flex-1 rounded-l-lg shadow-lg h-18">
+            <div class="flex items-center bg-white px-4 gap-2 flex-1 rounded-l-lg shadow-lg h-18 focus-within:ring-2 focus-within:ring-[#345CAC]">
               <img src="@/assets/images/careers/shape.png" alt="" class="w-8 h-8 flex-shrink-0">
-              <input v-model="searchKeyword" @keypress="handleKeyPress"
+              <input v-model="searchKeyword" :aria-label="t('pages.careers.search.placeholder')"
                 class="flex-1 border-none outline-none bg-transparent text-[#072867] placeholder-gray-500 text-lg min-w-0"
                 type="text" :placeholder="t('pages.careers.search.placeholder')">
             </div>
 
             <!-- 按钮 -->
-            <div @click="performSearch"
-              class="flex items-center bg-[#345CAC] text-white justify-between px-4 w-40 rounded-r-lg shadow-lg cursor-pointer h-18 touch-manipulation hover:bg-blue-600 transition-colors"
-              :class="{ 'opacity-50 cursor-not-allowed': isSearching }" :disabled="isSearching">
+            <button type="submit"
+              class="flex items-center bg-[#345CAC] text-white justify-between px-4 w-40 rounded-r-lg shadow-lg cursor-pointer h-18 touch-manipulation hover:bg-blue-600 transition-colors disabled:opacity-70"
+              :disabled="searching">
               <span class="text-lg">
-                {{ isSearching ? (t('common.searching') || '搜索中...') : t('pages.careers.search.button') }}
+                {{ searching ? t('common.searching') : t('pages.careers.search.button') }}
               </span>
-              <img v-if="!isSearching" src="@/assets/images/careers/jiantou.png" alt=""
+              <img v-if="!searching" src="@/assets/images/careers/jiantou.png" alt=""
                 class="w-5 h-3 ml-2 flex-shrink-0">
-            </div>
-          </div>
+            </button>
+          </form>
         </div>
       </Container>
     </div>
@@ -62,14 +62,15 @@
 
         <p class="text-xl mt-16 mb-30 font-medium">
           {{ t('pages.careers.principles.closing') }}</p>
-        <div ref="jobListRef" class="flex items-center gap-6 border-b border-[#1A2E56] pb-6 mb-4">
+        <div ref="jobListRef" tabindex="-1" class="flex items-center gap-6 border-b border-[#1A2E56] pb-6 mb-4">
           <img src="@/assets/images/strategy/icon.png" alt="" srcset="" class="w-10">
           <p class="text-3xl font-bold">{{ t('pages.careers.jobOpenings.title') }}</p>
         </div>
-        <div class="grid grid-cols-3 gap-6 py-10">
+        <div class="grid grid-cols-3 gap-6 py-10" :aria-busy="loading" aria-live="polite">
           <!-- 加载状态 -->
-          <div v-if="loading" class="col-span-full flex justify-center items-center py-8">
-            <div class=" text-lg">{{ t('common.loading') || '加载中...' }}</div>
+          <div v-if="loading || (!list && !error)" class="col-span-full py-8" role="status">
+            <span class="sr-only">{{ t("common.loading") }}</span>
+            <el-skeleton :rows="3" />
           </div>
           <!-- 错误状态 -->
           <div v-else-if="error" class="col-span-full flex justify-center items-center py-8">
@@ -79,21 +80,20 @@
             </button>
           </div>
           <!-- 无搜索结果提示 -->
-          <div v-else-if="hasSearched && (!list || list.length === 0)"
+          <div v-else-if="list?.length === 0"
             class="col-span-full flex flex-col justify-center items-center py-12">
             <div class="text-gray-500 text-lg mb-4">
-              {{ searchKeyword ? t('pages.careers.search.noResults') || `未找到包含"${searchKeyword}"的职位` :
-                t('pages.careers.search.noJobsAvailable') || '暂无职位信息' }}
+              {{ submittedKeyword ? t('pages.careers.search.noResults') : t('pages.careers.search.noJobsAvailable') }}
             </div>
-            <button @click="() => { searchKeyword = ''; hasSearched = false; refresh() }"
+            <button v-if="submittedKeyword" @click="clearSearch"
               class="px-6 py-2 bg-[#345CAC] text-white rounded hover:bg-blue-600 transition-colors">
               {{ t('pages.careers.search.viewAll') || '查看所有职位' }}
             </button>
           </div>
           <!-- 职位列表 -->
-          <template v-else v-for="item in list || []" :key="item.jobTitle">
-            <div class="bg-white flex flex-col justify-between p-6 rounded-lg shadow-md cursor-pointer"
-              @click="navigateTo(`/careers/detail?code=${item.jobCode}`)">
+          <template v-else v-for="item in list" :key="item.jobCode">
+            <RouterLink class="bg-white flex flex-col justify-between p-6 rounded-lg shadow-md cursor-pointer transition-shadow hover:shadow-lg focus-visible:shadow-lg"
+              :to="{ name: 'careersDetail', query: { code: item.jobCode } }">
               <p class="font-bold text-2xl mb-4">{{ item.jobTitle }}</p>
               <p class="text-base flex-1 text-gray-600 mb-6 leading-relaxed">{{ item.abstract }}</p>
               <div class="flex items-center justify-between">
@@ -106,7 +106,7 @@
                   </svg>
                 </div>
               </div>
-            </div>
+            </RouterLink>
           </template>
         </div>
       </Container>
@@ -116,75 +116,62 @@
 
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { ref, nextTick } from 'vue'
+import { computed, ref, watch } from 'vue'
 import newsBgImage from '@/assets/images/careers/banner.png'
 import { useCustomApiWithAutoRefresh } from '@/utils/useAutoRefreshApi'
 import api from '@/utils/http'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import Container from '@/components/Container.vue'
 
+defineOptions({ name: 'CareersList' })
 const { t } = useI18n()
 const router = useRouter()
-const navigateTo = (path: string) => {
-  router.push(path)
-}
+const route = useRoute()
 interface Job {
   id: string,
   jobTitle: string
   abstract: string
-  workPlace: number,
+  workPlace: string
   jobCode: string
 }
 
-// 搜索关键词
-const searchKeyword = ref('')
-const isSearching = ref(false)
-const hasSearched = ref(false)
-
-// 使用自定义API hook支持搜索参数
-const { data: list, loading, error, refresh } = useCustomApiWithAutoRefresh<Job[]>(async () => {
-  const params: { keyword?: string } = {}
-  if (searchKeyword.value.trim()) {
-    params.keyword = searchKeyword.value.trim()
-  }
-
-  const res = await api.get({
-    url: '/api/front/jobs/list',
-    params
-  })
-  return res as Job[]
-})
-
-// 职位列表引用，用于滚动
+const readKeyword = () => typeof route.query.keyword === 'string' ? route.query.keyword.trim() : ''
+const submittedKeyword = ref(readKeyword())
+const searchKeyword = ref(submittedKeyword.value)
 const jobListRef = ref<HTMLElement>()
 
-// 执行搜索
-const performSearch = async () => {
-  if (isSearching.value) return
+const { data: list, loading, error, refresh } = useCustomApiWithAutoRefresh<Job[]>(() => api.get<Job[]>({
+  url: '/api/front/jobs/list',
+  params: { keyword: submittedKeyword.value || undefined }
+}))
 
-  isSearching.value = true
-  hasSearched.value = true
+const searching = computed(() => loading.value && list.value !== null)
 
-  try {
-    await refresh()
-    // 搜索完成后滚动到职位列表
-    await nextTick()
-    if (jobListRef.value) {
-      jobListRef.value.scrollIntoView({
-        behavior: 'smooth',
-        block: 'start'
-      })
-    }
-  } finally {
-    isSearching.value = false
+// 详情页不带搜索条件。仅在职位列表激活时同步地址中的关键词。
+watch(() => route.fullPath, () => {
+  if (route.name !== 'careers') return
+  const keyword = readKeyword()
+  searchKeyword.value = keyword
+  if (keyword !== submittedKeyword.value) {
+    submittedKeyword.value = keyword
+    refresh()
   }
+})
+
+const performSearch = async () => {
+  const keyword = searchKeyword.value.trim()
+  if (keyword !== submittedKeyword.value) {
+    await router.push({ name: 'careers', query: { ...route.query, keyword: keyword || undefined } })
+  }
+  if (route.name !== 'careers') return
+  jobListRef.value?.focus({ preventScroll: true })
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  jobListRef.value?.scrollIntoView({ behavior: reducedMotion ? 'instant' : 'smooth' })
 }
 
-// 回车事件处理
-const handleKeyPress = (event: KeyboardEvent) => {
-  if (event.key === 'Enter') {
-    performSearch()
-  }
+const clearSearch = () => {
+  searchKeyword.value = ''
+  performSearch()
 }
 </script>
 

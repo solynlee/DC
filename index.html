@@ -1,11 +1,32 @@
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN" data-navigating="">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport"
       content="width=device-width, initial-scale=1.0, minimum-scale=0.5, maximum-scale=3.0, user-scalable=yes" />
-    <title>Vite + Vue + TS</title>
+    <title>DC Wealth</title>
+    <style>
+      html[data-navigating]::before {
+        content: "";
+        position: fixed;
+        inset: 0 0 auto;
+        height: 3px;
+        z-index: 2000;
+        pointer-events: none;
+        background: #a37b24;
+        transform-origin: left;
+        animation: navigation-progress 3s ease-out 150ms both;
+      }
+      @keyframes navigation-progress {
+        from { transform: scaleX(0); }
+        25% { transform: scaleX(.55); }
+        to { transform: scaleX(.94); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html[data-navigating]::before { animation: none; }
+      }
+    </style>
   </head>
   <body>
     <div id="app"></div>

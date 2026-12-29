@@ -5,31 +5,32 @@
       <Container no-padding type="full">
         <div class="relative">
           <div class="w-full h-216 absolute">
-            <swiper :modules="modules" :slides-per-view="1" :loop="true" :autoplay="{
+            <swiper :modules="modules" :slides-per-view="1" :loop="true" :autoplay="reduceMotion ? false : {
               delay: 3000,
               disableOnInteraction: false,
+              pauseOnMouseEnter: true,
             }" class="banner-swiper h-full">
               <swiper-slide v-for="(slide, index) in bannerSlides" :key="index">
                 <img :src="slide.image" :alt="slide.alt" class="w-full h-full object-cover" />
               </swiper-slide>
             </swiper>
-            <div class="absolute top-0 left-0 w-full h-full gradient-to-navy z-10">
+            <div class="absolute top-0 left-0 w-full h-full gradient-to-navy pointer-events-none z-10">
             </div>
           </div>
 
           <!-- Banner内容使用Container确保边距一致 -->
           <Container type="extra-wide">
-            <div class="text-white px-8 pl-16 pr-10 pt-100 relative z-10 ">
-              <p class="text-7xl font-bold leading-22 mb-10">
+            <div class="text-white px-8 pl-16 pr-10 pt-100 relative z-10 pointer-events-none">
+              <p class="text-7xl font-bold leading-22 mb-10 pointer-events-auto">
                 {{ t('pages.home.banner.title1') }}<br />
                 {{ t('pages.home.banner.title2') }}
               </p>
-              <p class="text-[23px] leading-8">
+              <p class="text-[23px] leading-8 pointer-events-auto">
                 {{ t('pages.home.banner.description') }}
               </p>
 
               <!-- 桌面端数据展示 -->
-              <div class="flex bg-white py-6 justify-around w-full h-46 mt-9 relative">
+              <div class="flex bg-white py-6 justify-around w-full h-46 mt-9 relative pointer-events-auto">
                 <div class="data-block border-r flex-3/10">
                   <p class="data-title">{{ t('pages.home.stats.wealthManagement') }}</p>
                   <p class="data-description">{{ t('pages.home.stats.wealthManagementDesc') }} <br>{{
@@ -101,14 +102,14 @@
               </div>
               <p class="text-[#072867] my-10 text-xl leading-relaxed text-algin-justify">
                 {{ t('pages.home.wealthManagement.content') }}</p>
-              <div
+              <RouterLink
                 class="inline-flex items-center py-1 px-4 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer hover:bg-[#0a3078] transition-colors duration-300"
-                @click="goToStrategySection('wealth-management')">
+                to="/strategy#wealth-management">
                 <span>{{ t('pages.home.btn') }}</span>
                 <svg class="w-6 h-9 text-[#A37B24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
-              </div>
+              </RouterLink>
             </div>
           </div>
         </Container>
@@ -127,14 +128,14 @@
               </div>
               <p class="text-[#072867] my-10 text-xl leading-relaxed text-algin-justify">
                 {{ t('pages.home.insuranceBrokers.content') }}</p>
-              <div
+              <RouterLink
                 class="inline-flex items-center py-1 px-4 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer hover:bg-[#0a3078] transition-colors duration-300"
-                @click="goToStrategySection('insurance-brokers')">
+                to="/strategy#insurance-brokers">
                 <span>{{ t('pages.home.btn') }}</span>
                 <svg class="w-6 h-9 text-[#A37B24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
-              </div>
+              </RouterLink>
             </div>
             <img src="@/assets/images/home/silhouette.png" alt="" srcset="" class="w-226 h-124 max-w-none">
           </div>
@@ -155,14 +156,14 @@
               </div>
               <p class="text-[#072867] my-10 text-xl leading-relaxed text-algin-justify">
                 {{ t('pages.home.business.content') }}</p>
-              <div
+              <RouterLink
                 class="inline-flex items-center py-1 px-4 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer hover:bg-[#0a3078] transition-colors duration-300"
-                @click="goToStrategySection('offshore-family-trust')">
+                to="/strategy#offshore-family-trust">
                 <span>{{ t('pages.home.btn') }}</span>
                 <svg class="w-6 h-9 text-[#A37B24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
-              </div>
+              </RouterLink>
             </div>
           </div>
         </Container>
@@ -181,14 +182,14 @@
               </div>
               <p class="text-[#072867] my-10 text-xl leading-relaxed text-algin-justify">
                 {{ t('pages.home.nonFinancialServices.content') }}</p>
-              <div
+              <RouterLink
                 class="inline-flex items-center py-1 px-4 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer hover:bg-[#0a3078] transition-colors duration-300"
-                @click="goToStrategySection('non-financial-services')">
+                to="/strategy#non-financial-services">
                 <span>{{ t('pages.home.btn') }}</span>
                 <svg class="w-6 h-9 text-[#A37B24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                 </svg>
-              </div>
+              </RouterLink>
             </div>
             <img src="@/assets/images/home/serve.png" alt="" srcset="" class="w-226 h-124 max-w-none">
           </div>
@@ -205,7 +206,7 @@
               {{ t('pages.home.whyChooseUs.content') }}<br>{{ t('pages.home.whyChooseUs.content1') }}</p>
             <!-- 桌面端三列布局 -->
             <div class="grid grid-cols-3 gap-15  mx-auto">
-              <div class="text-center cursor-pointer h-full pt-20" @click="router.push({ name: 'proposition' })">
+              <RouterLink class="block text-center cursor-pointer h-full pt-20" :to="{ name: 'proposition' }">
                 <div class="flex-1 mx-auto mb-8">
                   <img src="@/assets/images/home/coins.png" alt="" srcset="" class="w-full h-auto aspect-4-3">
                 </div>
@@ -213,8 +214,8 @@
                   t('pages.home.whyChooseUs.coreValue.title') }}</p>
                 <p class="text-lg leading-relaxed">{{
                   t('pages.home.whyChooseUs.coreValue.content') }}</p>
-              </div>
-              <div class="text-center cursor-pointer h-full" @click="router.push({ name: 'team' })">
+              </RouterLink>
+              <RouterLink class="block text-center cursor-pointer h-full" :to="{ name: 'team' }">
                 <div class="flex-1 mx-auto mb-8 relative">
                   <img src="@/assets/images/home/vertical.png" alt="" srcset="" class="w-full h-auto aspect-4-3 ">
                   <div class="absolute bottom-0 left-0 w-full h-ful text-white px-8 pb-10">
@@ -226,8 +227,8 @@
                   </div>
                 </div>
 
-              </div>
-              <div class="text-center cursor-pointer h-full pt-20" @click="router.push({ name: 'value' })">
+              </RouterLink>
+              <RouterLink class="block text-center cursor-pointer h-full pt-20" :to="{ name: 'value' }">
                 <div class="flex-1 mx-auto mb-8">
                   <img src="@/assets/images/home/wealth.png" alt="" srcset="" class="w-full h-auto aspect-4-3 ">
                 </div>
@@ -237,7 +238,7 @@
                   t('pages.home.whyChooseUs.qualifications.content') }}</p>
                 <p class="text-lg leading-relaxed">{{
                   t('pages.home.whyChooseUs.qualifications.content2') }}</p>
-              </div>
+              </RouterLink>
 
             </div>
 
@@ -253,7 +254,6 @@
 import PageWrapper from '@/components/PageWrapper.vue'
 import Container from '@/components/Container.vue'
 import { useI18n } from 'vue-i18n'
-import { useRouter } from 'vue-router'
 import { Swiper, SwiperSlide } from 'swiper/vue'
 import { Autoplay } from 'swiper/modules'
 import img1 from '@/assets/images/home/1.png'
@@ -262,8 +262,8 @@ import img3 from '@/assets/images/home/3.png'
 import img4 from '@/assets/images/home/4.png'
 
 const { t } = useI18n()
-const router = useRouter()
 
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches
 const modules = [Autoplay]
 
 const bannerSlides = [
@@ -284,14 +284,6 @@ const bannerSlides = [
     alt: 'Banner 4'
   }
 ]
-
-// 跳转到策略页面的指定区域
-const goToStrategySection = (sectionId: string) => {
-  router.push({
-    path: '/strategy',
-    hash: `#${sectionId}`
-  })
-}
 </script>
 
 <style scoped>

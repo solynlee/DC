@@ -1,16 +1,15 @@
 <template>
-  <li :class="subMenuClass" role="menuitem" aria-haspopup="true" :aria-expanded="isOpen" @mouseenter="handleMouseEnter"
-    @mouseleave="handleMouseLeave">
-    <!-- 菜单标题 -->
-    <div class="custom-sub-menu__title" @click="handleTitleClick" @keydown.enter="toggleSubMenu"
-      @keydown.space.prevent="toggleSubMenu" tabindex="0" :aria-expanded="isOpen">
+  <li ref="submenu" :class="subMenuClass" role="none" @pointerenter="handlePointerEnter"
+    @pointerleave="handlePointerLeave">
+    <div ref="titleElement" class="custom-sub-menu__title" role="menuitem" aria-haspopup="menu"
+      :tabindex="disabled ? -1 : 0" :aria-expanded="isOpen" @click="handleTitleClick"
+      @keydown.enter.prevent="toggleSubMenu" @keydown.space.prevent="toggleSubMenu"
+      @keydown.down.prevent="focusFirstItem">
       <slot name="title"></slot>
     </div>
 
-    <!-- 子菜单内容 -->
     <transition name="custom-submenu">
-      <ul v-if="isOpen" class="custom-sub-menu__content" role="menu" :aria-label="title"
-        @mouseenter="handleContentMouseEnter" @mouseleave="handleContentMouseLeave">
+      <ul v-if="isOpen" ref="content" class="custom-sub-menu__content" role="menu" :aria-label="title">
         <slot></slot>
       </ul>
     </transition>
@@ -18,7 +17,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, inject, onMounted, onUnmounted } from 'vue'
+import { computed, inject, nextTick, ref, watch } from 'vue'
+import { menuKey } from './CustomMenu.vue'
 
 interface Props {
   index: string
@@ -31,50 +31,14 @@ const props = withDefaults(defineProps<Props>(), {
   title: ''
 })
 
-const context = inject('customMenuContext') as any
-const isOpen = ref(false)
-
-// 检查是否有激活的子项
-const hasActiveChild = computed(() => {
-  // 检查子菜单项是否激活
-  if (!props.index) return false
-
-  // 获取当前激活的完整路径和映射路径
-  const currentActive = context?.activeIndex || ''
-  const mappedActive = context?.mappedActiveMenu || ''
-
-  // 对于有子菜单的项目，检查当前路径是否是其子项
-  if (currentActive && currentActive !== props.index) {
-    // 检查是否是当前子菜单的子项（使用完整路径）
-    if (props.index === '/strategy' && currentActive.startsWith('/strategy/')) {
-      return true
-    }
-    if (props.index === '/about' && currentActive.startsWith('/about/')) {
-      return true
-    }
-    if (props.index === '/news' && currentActive.startsWith('/news/')) {
-      return true
-    }
-    if (props.index === '/insights' && currentActive.startsWith('/insights/')) {
-      return true
-    }
-    if (props.index === '/careers' && currentActive.startsWith('/careers/')) {
-      return true
-    }
-  }
-
-  // 也检查映射路径是否匹配当前子菜单
-  if (mappedActive && mappedActive === props.index) {
-    return true
-  }
-
-  return false
-})
-
+const context = inject(menuKey)
+const submenu = ref<HTMLElement>()
+const titleElement = ref<HTMLElement>()
+const content = ref<HTMLElement>()
+const isOpen = computed(() => context?.openedIndex === props.index)
 const isActive = computed(() => {
-  const active = context?.activeIndex === props.index || hasActiveChild.value
-  console.log(`SubMenu ${props.index}: activeIndex=${context?.activeIndex}, hasActiveChild=${hasActiveChild.value}, isActive=${active}`)
-  return active
+  const path = context?.activeIndex
+  return path === props.index || path?.startsWith(props.index + '/')
 })
 
 const subMenuClass = computed(() => [
@@ -86,103 +50,63 @@ const subMenuClass = computed(() => [
   }
 ])
 
-const toggleSubMenu = () => {
-  if (!props.disabled) {
-    isOpen.value = !isOpen.value
-
-    // 如果需要唯一展开，关闭其他子菜单
-    if (context?.uniqueOpened && isOpen.value) {
-      // 这里可以实现关闭其他子菜单的逻辑
-    }
-  }
+function closeSubMenu() {
+  if (context && isOpen.value) context.openedIndex = ''
 }
 
-// 处理标题点击事件
-const handleTitleClick = () => {
-  if (!props.disabled) {
-    // 在垂直模式（移动端）下，点击标题切换展开/收起
-    if (context?.mode === 'vertical') {
-      toggleSubMenu()
-    }
-    // 在水平模式（桌面端）下，鼠标悬停控制展开/收起，点击无效果
-    // 桌面端保持原有的鼠标悬停行为
-  }
+function openSubMenu() {
+  if (context && !props.disabled) context.openedIndex = props.index
 }
 
-// 鼠标悬停处理
-let hoverTimeout: number | null = null
-
-const handleMouseEnter = () => {
-  if (!props.disabled) {
-    // 只在水平模式（桌面端）下响应鼠标悬停
-    if (context?.mode === 'horizontal') {
-      // 清除可能存在的关闭定时器
-      if (hoverTimeout) {
-        clearTimeout(hoverTimeout)
-        hoverTimeout = null
-      }
-      // 立即打开子菜单
-      isOpen.value = true
-    }
-  }
+function toggleSubMenu() {
+  if (isOpen.value) closeSubMenu()
+  else openSubMenu()
 }
 
-const handleMouseLeave = () => {
-  if (!props.disabled) {
-    // 只在水平模式（桌面端）下响应鼠标离开
-    if (context?.mode === 'horizontal') {
-      // 延迟关闭子菜单，给用户时间移动到子菜单上
-      hoverTimeout = window.setTimeout(() => {
-        isOpen.value = false
-        hoverTimeout = null
-      }, 300) // 300ms 延迟
-    }
-  }
+async function focusFirstItem() {
+  openSubMenu()
+  await nextTick()
+  content.value?.querySelector<HTMLElement>('[role="menuitem"]')?.focus()
 }
 
-// 子菜单内容区域的鼠标事件处理
-const handleContentMouseEnter = () => {
-  if (!props.disabled) {
-    // 只在水平模式（桌面端）下处理
-    if (context?.mode === 'horizontal') {
-      // 当鼠标进入子菜单内容区域时，清除关闭定时器
-      if (hoverTimeout) {
-        clearTimeout(hoverTimeout)
-        hoverTimeout = null
-      }
-    }
+function handleTitleClick(event: MouseEvent) {
+  if (props.disabled) return
+  if (context?.mode === 'horizontal' && event instanceof PointerEvent && event.pointerType === 'mouse') {
+    context.onSelect(props.index)
+    return
   }
+  toggleSubMenu()
 }
 
-const handleContentMouseLeave = () => {
-  if (!props.disabled) {
-    // 只在水平模式（桌面端）下处理
-    if (context?.mode === 'horizontal') {
-      // 当鼠标离开子菜单内容区域时，延迟关闭
-      hoverTimeout = window.setTimeout(() => {
-        isOpen.value = false
-        hoverTimeout = null
-      }, 300) // 300ms 延迟
-    }
-  }
+function handlePointerEnter(event: PointerEvent) {
+  if (event.pointerType === 'mouse' && context?.mode === 'horizontal') openSubMenu()
 }
 
-onMounted(() => {
-  // 监听全局关闭子菜单事件
-  window.addEventListener('close-all-submenus', () => {
-    isOpen.value = false
-  })
-})
+function handlePointerLeave(event: PointerEvent) {
+  if (event.pointerType !== 'mouse' || context?.mode !== 'horizontal') return
+  if (submenu.value?.querySelector(':focus-visible')) return
+  closeSubMenu()
+}
 
-onUnmounted(() => {
-  // 清理定时器
-  if (hoverTimeout) {
-    clearTimeout(hoverTimeout)
-    hoverTimeout = null
-  }
+function closeIfOutside(event: Event) {
+  if (event.target instanceof Node && !submenu.value?.contains(event.target)) closeSubMenu()
+}
 
-  window.removeEventListener('close-all-submenus', () => {
-    isOpen.value = false
+function handleEscape(event: KeyboardEvent) {
+  if (event.key !== 'Escape') return
+  if (submenu.value?.contains(document.activeElement)) titleElement.value?.focus()
+  closeSubMenu()
+}
+
+watch(isOpen, (opened, _previous, onCleanup) => {
+  if (!opened) return
+  document.addEventListener('pointerdown', closeIfOutside, true)
+  document.addEventListener('focusin', closeIfOutside)
+  document.addEventListener('keydown', handleEscape)
+  onCleanup(() => {
+    document.removeEventListener('pointerdown', closeIfOutside, true)
+    document.removeEventListener('focusin', closeIfOutside)
+    document.removeEventListener('keydown', handleEscape)
   })
 })
 </script>
@@ -250,26 +174,14 @@ onUnmounted(() => {
   transform-origin: top left;
 }
 
-.custom-submenu-enter-active,
-.custom-submenu-leave-active {
-  transition: all 0.3s ease-in-out;
-  transform-origin: top center;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .custom-submenu-enter-active {
+    transition: opacity 140ms ease-out;
+  }
 
-.custom-submenu-enter-from {
-  opacity: 0;
-  transform: scaleY(0) translateY(-10px);
-}
-
-.custom-submenu-leave-to {
-  opacity: 0;
-  transform: scaleY(0) translateY(-10px);
-}
-
-.custom-submenu-enter-to,
-.custom-submenu-leave-from {
-  opacity: 1;
-  transform: scaleY(1) translateY(0);
+  .custom-submenu-enter-from {
+    opacity: 0;
+  }
 }
 
 /* 确保子菜单内容正确显示 */

@@ -4,28 +4,40 @@
   </ul>
 </template>
 
+<script lang="ts">
+import type { InjectionKey } from 'vue'
+
+interface MenuContext {
+  mode: 'horizontal' | 'vertical'
+  activeIndex: string
+  openedIndex: string
+  textColor: string
+  activeTextColor: string
+  backgroundColor: string
+  onSelect: (index: string) => void
+}
+
+export const menuKey: InjectionKey<MenuContext> = Symbol('customMenuContext')
+</script>
+
 <script setup lang="ts">
-import { computed, provide } from 'vue'
+import { computed, provide, reactive, watch } from 'vue'
 
 interface Props {
   mode: 'horizontal' | 'vertical'
   defaultActive?: string
-  mappedActiveMenu?: string
   backgroundColor?: string
   textColor?: string
   activeTextColor?: string
-  uniqueOpened?: boolean
   collapse?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   mode: 'vertical',
   defaultActive: '',
-  mappedActiveMenu: '',
   backgroundColor: 'transparent',
   textColor: '#606266',
   activeTextColor: '#409eff',
-  uniqueOpened: false,
   collapse: false
 })
 
@@ -41,17 +53,24 @@ const menuClass = computed(() => [
   }
 ])
 
-// 提供给子组件使用的上下文
-provide('customMenuContext', {
+const menu = reactive<MenuContext>({
   mode: props.mode,
-  activeIndex: props.defaultActive,
-  mappedActiveMenu: props.mappedActiveMenu,
+  get activeIndex() {
+    return props.defaultActive
+  },
+  openedIndex: '',
   textColor: props.textColor,
   activeTextColor: props.activeTextColor,
   backgroundColor: props.backgroundColor,
-  onSelect: (index: string) => {
+  onSelect(index) {
+    menu.openedIndex = ''
     emit('select', index)
   }
+})
+provide(menuKey, menu)
+
+watch(() => props.defaultActive, () => {
+  menu.openedIndex = ''
 })
 </script>
 

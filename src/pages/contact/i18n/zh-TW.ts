@@ -15,6 +15,7 @@ export default {
       "address1": "香港干諾道中88號 南豐大廈12樓 1210-12室",
       "address2": "香港尖沙咀廣東道25號 港威大廈二座 2602-2605室",
       "form": {
+        "secureOnly": "留言需要安全連線，請使用上方電話或電郵聯絡我們。",
         "name": "姓名",
         "telephone": "電話",
         "message": "留言",

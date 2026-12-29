@@ -2,7 +2,9 @@
   <header class="relative">
     <!-- 统一顶部栏 - 所有设备都使用相同的布局 -->
     <div class="flex justify-between items-center px-8 py-4">
-      <img src="@/assets/images/header/logo.png" alt="logo" class="h-8 w-auto">
+      <RouterLink to="/" :aria-label="t('nav.home')">
+        <img src="@/assets/images/header/logo.png" alt="logo" class="h-8 w-auto">
+      </RouterLink>
       <div class="flex items-center text-[#072867] text-2xl py-4 language-select">
         <!-- <template v-for="(lang, index) in languages" :key="lang.code">
           <button @click="changeLanguage(lang.code)"
@@ -38,13 +40,13 @@
 
     <nav class="desktop-nav flex items-center px-8 bg-[#072867] relative">
 
-      <CustomMenu :key="activeMenuItem" :default-active="activeMenuItem" :mapped-active-menu="mappedActiveMenu"
+      <CustomMenu :default-active="activeMenuItem"
         mode="horizontal" background-color="#072867" text-color="#506485" active-text-color="#ffffff"
-        class="dc-desktop-menu w-full" @select="handleMenuSelect" :unique-opened="false" :collapse="false">
+        class="dc-desktop-menu w-full" @select="handleMenuSelect" :collapse="false">
 
         <template v-for="item in navItems" :key="item.path">
           <!-- 有子菜单的项目 -->
-          <CustomSubMenu v-if="item.childrens && item.childrens.length > 0" :key="item.path + activeMenuItem"
+          <CustomSubMenu v-if="item.childrens && item.childrens.length > 0"
             :index="item.path" class="dc-submenu" :data-submenu-id="item.path" :title="item.menuName">
             <template #title>{{ item.menuName }}</template>
             <!-- 父级菜单作为第一个子菜单项 - 只有当当前页面是父菜单页面时才激活 -->
@@ -72,13 +74,13 @@
       <nav v-if="isMobileMenuOpen"
         class="absolute top-full left-0 w-full bg-[#072867] shadow-lg z-50 border-t border-[#506485]" role="menu"
         aria-label="Mobile navigation">
-        <CustomMenu :key="activeMenuItem" :default-active="activeMenuItem" :mapped-active-menu="mappedActiveMenu"
+        <CustomMenu :default-active="activeMenuItem"
           mode="vertical" background-color="#072867" text-color="#506485" active-text-color="#ffffff"
-          class="dc-mobile-menu" @select="handleMobileMenuSelect" :collapse="false">
+          class="dc-mobile-menu" @select="handleMenuSelect" :collapse="false">
 
           <template v-for="item in navItems" :key="item.path">
             <!-- 有子菜单的项目 -->
-            <CustomSubMenu v-if="item.childrens && item.childrens.length > 0" :key="item.path + activeMenuItem"
+            <CustomSubMenu v-if="item.childrens && item.childrens.length > 0"
               :index="item.path" class="dc-mobile-submenu" :title="item.menuName">
               <template #title> {{ item.menuName }}</template>
               <!-- 父级菜单作为第一个子菜单项 - 只有当当前页面是父菜单页面时才激活 -->
@@ -108,10 +110,11 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { computed, ref } from 'vue'
 
 import { useI18n } from 'vue-i18n'
-import { useRoute, useRouter } from 'vue-router'
+import { useGlobalScale } from '@/composables/useGlobalScale'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 import { type LanguageCode } from '@/utils/language'
 import { useLanguageStore } from '@/stores/language'
 import { useCustomApiWithAutoRefresh } from '@/utils/useAutoRefreshApi'
@@ -122,7 +125,8 @@ import CustomMenu from '@/components/CustomMenu.vue'
 import CustomMenuItem from '@/components/CustomMenuItem.vue'
 import CustomSubMenu from '@/components/CustomSubMenu.vue'
 
-const { locale } = useI18n()
+const { locale, t } = useI18n()
+const { scaleRatio } = useGlobalScale()
 const route = useRoute()
 const router = useRouter()
 const languageStore = useLanguageStore()
@@ -133,23 +137,6 @@ languageStore.setI18nLocaleSetter((newLocale) => {
   document.documentElement.setAttribute('data-lang', newLocale)
 })
 
-// 安全地获取当前路由路径
-const currentPath = computed(() => {
-  try {
-    // 检查route对象是否存在且有path属性
-    if (route && typeof route === 'object' && 'path' in route) {
-      return route.path || ''
-    }
-    return ''
-  } catch (error) {
-    console.warn('获取路由路径失败:', error)
-    return ''
-  }
-})
-
-
-
-// 移动端菜单状态
 const isMobileMenuOpen = ref(false)
 
 const languages = [
@@ -161,64 +148,12 @@ const languages = [
 // 当前语言从store获取
 const currentLanguage = computed(() => languageStore.currentLanguage)
 
-// 路由到菜单项的映射
-const getActiveMenuPath = (path: string): string => {
-  // 详情页面映射到父级菜单
-  if (path.startsWith('/careers/detail')) return '/careers'
-  if (path.startsWith('/insights/detail')) return '/insights'
-  if (path.startsWith('/strategy/')) return '/strategy'
-  if (path.startsWith('/about/')) return '/about'
-  if (path.startsWith('/news/detail')) return '/news'
-  // 其他路由直接返回
-  return path
-}
+// 详情页归属对应的列表，子栏目保留完整路径。
+const activeMenuItem = computed(() => route.path.replace(/\/detail$/, ''))
 
-// 关闭所有子菜单
-const closeAllSubMenus = () => {
-  console.log('Closing all submenus')
-
-  // 移除所有子菜单的打开状态类
-  const allSubMenus = document.querySelectorAll('.dc-submenu.is-opened, .dc-mobile-submenu.is-opened')
-  allSubMenus.forEach(menu => {
-    menu.classList.remove('is-opened')
-  })
-
-  // 触发全局关闭事件
-  window.dispatchEvent(new CustomEvent('close-all-submenus'))
-}
-
-// Element Plus 菜单相关 - 使用完整路径而不是映射路径
-const activeMenuItem = computed(() => {
-  const path = currentPath.value
-  console.log('activeMenuItem computed:', path)
-  return path
-})
-
-// 获取映射后的激活菜单路径（用于样式判断）
-const mappedActiveMenu = computed(() => {
-  const path = currentPath.value
-  const mapped = getActiveMenuPath(path)
-  console.log('mappedActiveMenu computed:', path, '->', mapped)
-  return mapped
-})
-
-const handleMenuSelect = (index: string) => {
-  // 使用router进行导航
-  if (index && index !== currentPath.value) {
-    // 先关闭所有子菜单
-    closeAllSubMenus()
-    router.push(index)
-  }
-}
-
-const handleMobileMenuSelect = (index: string) => {
-  // 移动端菜单选择处理
-  if (index && index !== currentPath.value) {
-    // 先关闭所有子菜单
-    closeAllSubMenus()
-    router.push(index)
-    closeMobileMenu()
-  }
+function handleMenuSelect(path: string) {
+  isMobileMenuOpen.value = false
+  router.push(path)
 }
 
 // 切换语言
@@ -226,105 +161,6 @@ const changeLanguage = (lang: LanguageCode) => {
   languageStore.changeLanguage(lang)
 }
 
-// 移动端菜单控制
-// const toggleMobileMenu = () => {
-//   isMobileMenuOpen.value = !isMobileMenuOpen.value
-// }
-
-const closeMobileMenu = () => {
-  isMobileMenuOpen.value = false
-}
-
-// 监听屏幕尺寸变化，桌面端时自动关闭移动菜单
-const handleResize = () => {
-  if (window.innerWidth >= 768) {
-    isMobileMenuOpen.value = false
-  }
-}
-
-// 监听 ESC 键关闭菜单
-const handleEscKey = (event: KeyboardEvent) => {
-  if (event.key === 'Escape' && isMobileMenuOpen.value) {
-    closeMobileMenu()
-  }
-}
-
-
-
-
-// 监听路由变化，确保激活状态更新
-watch(
-  () => route.path,
-  (newPath, oldPath) => {
-    console.log('Route changed:', oldPath, '->', newPath)
-    // 强制更新激活状态
-    nextTick(() => {
-      // 关闭子菜单
-      closeAllSubMenus()
-    })
-  },
-  { immediate: true }
-)
-
-onMounted(() => {
-  window.addEventListener('resize', handleResize)
-  document.addEventListener('keydown', handleEscKey)
-
-  // 监听路由变化（作为后备）
-  router.afterEach(() => {
-    // 使用nextTick确保DOM更新后再关闭子菜单
-    nextTick(() => {
-      closeAllSubMenus()
-    })
-  })
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', handleResize)
-  document.removeEventListener('keydown', handleEscKey)
-})
-
-// 检查菜单项是否有激活的子项
-// const hasActiveChild = (item: any) => {
-//   if (!item.childrens) return false
-//   const activePath = getActiveMenuPath(currentPath.value)
-//   return item.childrens.some((child: any) => activePath === child.path)
-// }
-
-// 监听路由变化（路由变化时通过 @click="closeMobileMenu" 自动处理）
-
-// const navItems = [
-//   { path: '/', label: 'nav.home' },
-//   {
-//     path: '/strategy',
-//     label: 'nav.strategy',
-//     childrens: [
-//       { path: '/strategy/office', label: 'nav.office' },
-//       { path: '/strategy/EAM', label: 'nav.EAM' },
-//       { path: '/strategy/trust', label: 'nav.trust' },
-//       { path: '/strategy/business', label: 'nav.business' },
-//       { path: '/strategy/company', label: 'nav.company' },
-//       { path: '/strategy/planning', label: 'nav.planning' },
-//       { path: '/strategy/services', label: 'nav.services' },
-//       { path: '/strategy/other', label: 'nav.other' }
-//     ]
-//   },
-//   { path: '/insights', label: 'nav.insights' },
-//   { path: '/news', label: 'nav.news' },
-//   { path: '/careers', label: 'nav.careers' },
-//   {
-//     path: '/about',
-//     label: 'nav.about',
-//     childrens: [
-//       { path: '/about/proposition', label: 'nav.proposition' },
-//       { path: '/about/team', label: 'nav.team' },
-//       { path: '/about/value', label: 'nav.value' },
-//       { path: '/about/licenses', label: 'nav.license' }
-//     ]
-//   },
-//   { path: '/contact', label: 'nav.contact' }
-// ]
-// 新闻数据
 interface navItem {
 
   childrens: navItem[],
@@ -423,6 +259,7 @@ const { data: navItems } = useCustomApiWithAutoRefresh<navItem[]>(() => api.get(
 
 /* 桌面端导航容器 */
 .desktop-nav {
+  min-height: 60px;
   position: relative;
   z-index: 100;
   overflow: visible;
@@ -685,45 +522,51 @@ const { data: navItems } = useCustomApiWithAutoRefresh<navItem[]>(() => api.get(
   transform: scale(0.95);
 }
 
-/* 触摸优化 */
-@media (hover: none) and (pointer: coarse) {
-
-  /* 移动设备上增加触摸区域 */
-  .mobile-nav-item {
-    min-height: 48px;
-    display: flex;
-    align-items: center;
+/* 整页按设计稿等比缩放，触控目标按实际屏幕尺寸计算。 */
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  header {
+    --tap-size: calc(32px / v-bind(scaleRatio));
   }
 
-  /* 移动端语言按钮触摸优化 */
-  .mobile-lang-btn {
-    min-height: 44px;
-    min-width: 32px;
-    display: flex;
-    align-items: center;
+  .language-select button {
+    min-width: var(--tap-size);
+    min-height: var(--tap-size);
+    font-size: max(24px, calc(12px / v-bind(scaleRatio)));
+  }
+
+  .desktop-nav,
+  :deep(.dc-submenu-item.custom-menu-item) {
+    min-height: var(--tap-size) !important;
+  }
+
+  .dc-desktop-menu {
+    justify-content: space-between;
+  }
+
+  :deep(.dc-submenu-item.custom-menu-item) {
+    font-size: max(1.1rem, calc(12px / v-bind(scaleRatio))) !important;
+    line-height: 1.4 !important;
+  }
+
+  :deep(.dc-menu-item.custom-menu-item),
+  :deep(.dc-submenu .custom-sub-menu__title) {
+    font-size: max(24px, min(36px, calc(10px / v-bind(scaleRatio)))) !important;
+    padding-inline: 0.5rem !important;
+    white-space: normal;
+    line-height: 1.25;
+    min-height: var(--tap-size);
+    min-width: var(--tap-size) !important;
+    margin-right: 0 !important;
     justify-content: center;
   }
-}
 
-/* 防止移动端菜单下的内容滚动 */
-.menu-open {
-  overflow: hidden;
-}
-
-/* 增强移动端可访问性 */
-@media (max-width: 767px) {
-
-  /* 确保触摸目标足够大 */
-  .touch-target {
-    min-height: 44px;
-    min-width: 44px;
+  :deep(.dc-submenu) {
+    min-width: var(--tap-size);
   }
 
-  /* 移动端字体调整 */
-  .mobile-nav-link {
-    font-size: 1.125rem;
-    /* 18px */
-    line-height: 1.5;
+  :deep(.dc-submenu[data-submenu-id="/about"] .custom-sub-menu__content) {
+    left: auto;
+    right: 0;
   }
 }
 

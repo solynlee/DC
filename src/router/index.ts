@@ -1,61 +1,56 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import routes from './routes'
-import i18n from '@/i18n'
+
+// Vue Router 默认保存 window 的位置，缩放布局实际滚动的是 #app。
+const history = createWebHistory(import.meta.env.BASE_URL)
+const positions = new Map<number, number>()
+let currentEntry = window.history.state.position
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history,
   routes,
-  scrollBehavior(to, _from, savedPosition) {
-    // 如果有保存的位置（浏览器前进/后退），则恢复位置
-    if (savedPosition) {
-      return savedPosition
-    }
+  scrollBehavior(to, from, savedPosition) {
+    const container = document.getElementById('app')
+    if (!container) return false
 
-    // 如果有hash，等待DOM更新后滚动到对应元素
-    if (to.hash) {
-      return new Promise((resolve) => {
-        setTimeout(() => {
-          const element = document.getElementById(to.hash.slice(1))
-          if (element) {
-            resolve({
-              el: element,
-              behavior: 'smooth',
-              top: 0
-            })
-          } else {
-            // 如果找不到元素，滚动到顶部
-            resolve({ top: 0 })
-          }
-        }, 500)
-      })
+    const previousTop = positions.get(currentEntry)
+    if (savedPosition && previousTop !== undefined) {
+      container.scrollTop = previousTop
+    } else if (to.hash) {
+      const section = document.getElementById(to.hash.slice(1))
+      if (section) {
+        section.scrollIntoView()
+      } else {
+        container.scrollTop = 0
+      }
+    } else {
+      const searchingJobs = to.name === 'careers' && from.name === 'careers' && to.fullPath !== from.fullPath
+      if (!searchingJobs) container.scrollTop = 0
     }
-
-    // 默认滚动到顶部
-    return { top: 0, behavior: 'smooth' }
+    return false
   },
 })
 
-// 路由守卫：更新页面标题
-router.afterEach((to) => {
-  // 更新页面标题
-  try {
-    const key = to.meta?.titleKey as string | undefined
-    const t = (i18n.global as any).t
-
-    if (typeof t === 'function') {
-      const site = t('app.title') || 'DC Enterprise'
-      document.title = key ? `${t(key) || '页面'} - ${site}` : site
-    } else {
-      document.title = 'DC Enterprise'
-    }
-  } catch (error) {
-    console.warn('更新页面标题失败:', error)
-    document.title = 'DC Enterprise'
-  }
+router.beforeEach(to => {
+  document.documentElement.dataset.navigating = to.fullPath
 })
 
-// 路由错误处理
-router.onError((error) => {
+function finishNavigation(path: string) {
+  if (document.documentElement.dataset.navigating === path) {
+    delete document.documentElement.dataset.navigating
+  }
+}
+
+router.afterEach((to, _from, failure) => {
+  finishNavigation(to.fullPath)
+  if (failure) return
+  const container = document.getElementById('app')
+  if (container) positions.set(currentEntry, container.scrollTop)
+  currentEntry = window.history.state.position
+})
+
+router.onError((error, to) => {
+  finishNavigation(to.fullPath)
   console.error('路由错误:', error)
 })
 

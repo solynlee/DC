@@ -90,10 +90,7 @@ const showDisclaimer = (): void => {
 onMounted(() => {
   // 如果没有同意过免责声明，则显示弹窗
   if (!checkDisclaimerAgreed()) {
-    // 延迟一点显示，确保页面加载完成
-    setTimeout(() => {
-      showDisclaimer()
-    }, 500)
+    showDisclaimer()
   }
 })
 

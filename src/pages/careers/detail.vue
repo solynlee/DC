@@ -1,12 +1,12 @@
 <template>
   <PageWrapper>
-    <section class="text-[#072867]">
+    <section class="text-[#072867]" :aria-busy="loading">
       <div class="relative">
         <img src="@/assets/images/careers/detail-banner.png" alt="" srcset="" class="w-full h-42 md:h-96 object-cover">
 
 
 
-        <div class="absolute bottom-0 w-full ">
+        <div v-if="jobDetail && !error" class="absolute bottom-0 w-full ">
           <Container type="extra-wide">
             <p class="text-lg  md:text-3xl font-bold">{{ jobDetail?.subtitle }}</p>
             <p class="text-2xl  md:text-5xl font-bold mt-3 md:mt-4 lg:mt-5 xl:mt-6 mb-6 md:mb-8 lg:mb-10 xl:mb-12">
@@ -16,7 +16,15 @@
           </Container>
         </div>
       </div>
-      <Container type="extra-wide">
+      <div v-if="error" class="py-20 text-center" role="alert">
+        {{ t('common.error') }}
+        <button class="ml-4 underline" @click="refresh">{{ t('common.retry') }}</button>
+      </div>
+      <div v-else-if="!jobDetail" class="detail-placeholder" role="status">
+        <span class="sr-only">{{ t('common.loading') }}</span>
+        <el-skeleton :rows="5" />
+      </div>
+      <Container v-else type="extra-wide">
         <div class="bg-[#072867] text-white p-4 mt-10  text-3xl">
           <span>
             {{ t('pages.careers.jobOpenings.workPlace') }}: {{
@@ -68,7 +76,8 @@ import PageWrapper from '@/components/PageWrapper.vue'
 import api from '@/utils/http'
 import Container from '@/components/Container.vue'
 const { t } = useI18n()
-const route = useRoute()
+defineOptions({ name: "CareersDetail" })
+const jobCode = useRoute().query.code
 
 
 interface JobDetail {
@@ -84,19 +93,17 @@ interface JobDetail {
 }
 
 // 获取职位详情
-const { data: jobDetail } = useCustomApiWithAutoRefresh<JobDetail>(async () => {
-  const jobCode = route.query.code as string
-  if (!jobCode) {
+const { data: jobDetail, loading, error, refresh } = useCustomApiWithAutoRefresh<JobDetail>(async () => {
+  if (typeof jobCode !== 'string' || !jobCode) {
     throw new Error('Job ID is required')
   }
 
-  const res = await api.get({
-    url: `/api/front/jobs/code`,
+  return api.get<JobDetail>({
+    url: '/api/front/jobs/code',
     params: {
       code: jobCode
     }
   })
-  return res as JobDetail
 })
 
 // 格式化职位描述，将 "- " 开头的项目转换为编号列表

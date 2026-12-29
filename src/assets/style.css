@@ -75,7 +75,6 @@ html {
         margin: 0;
         padding: 0;
         overflow-x: hidden;
-        scroll-behavior: smooth;
     }
     body {
         width: 100%;
@@ -725,4 +724,26 @@ html {
             box-sizing: border-box;
         }
     }
+}
+
+.detail-placeholder {
+    width: 85%;
+    min-height: 50vh;
+    margin: auto;
+    padding-block: 5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    main [role="status"] {
+        animation: reveal-loading 160ms ease-out 120ms backwards;
+    }
+
+    main a:active {
+        opacity: .85;
+    }
+}
+
+@keyframes reveal-loading {
+    from { opacity: 0; }
+    to { opacity: 1; }
 }

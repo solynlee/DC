@@ -1,4 +1,4 @@
-import { ref, onMounted, onUnmounted, type Ref } from 'vue'
+import { ref, onActivated, onDeactivated, onMounted, onUnmounted, type Ref } from 'vue'
 import { useLanguageStore } from '@/stores/language'
 import type { AxiosRequestConfig } from 'axios'
 import api from '@/utils/http'
@@ -9,7 +9,6 @@ import api from '@/utils/http'
  */
 export function useAutoRefreshApi() {
   const languageStore = useLanguageStore()
-  const unregisterCallback = ref<(() => void) | null>(null)
 
   /**
    * 创建一个响应式API调用函数
@@ -33,21 +32,25 @@ export function useAutoRefreshApi() {
       return api.get<T>(config)
     })
 
+    let latestRequest = 0
+    let requestedLanguage = languageStore.currentLanguage
     // 执行API调用
     const executeApi = async () => {
-      if (loading.value) return // 防止重复调用
+      const requestId = ++latestRequest
+      requestedLanguage = languageStore.currentLanguage
 
       loading.value = true
       error.value = null
 
       try {
         const result = await actualApiCall()
-        data.value = result
+        if (requestId === latestRequest) data.value = result
       } catch (err) {
+        if (requestId !== latestRequest) return
         error.value = err instanceof Error ? err : new Error('API call failed')
         console.error('API call failed:', err)
       } finally {
-        loading.value = false
+        if (requestId === latestRequest) loading.value = false
       }
     }
 
@@ -56,28 +59,24 @@ export function useAutoRefreshApi() {
       return executeApi()
     }
 
-    // 注册语言切换回调
-    const registerLanguageCallback = () => {
-      if (unregisterCallback.value) {
-        unregisterCallback.value() // 先取消之前的注册
-      }
-      unregisterCallback.value = languageStore.onLanguageChange(() => {
-
-        executeApi()
-      })
+    let unsubscribe: (() => void) | undefined
+    function stopListening() {
+      unsubscribe?.()
+      unsubscribe = undefined
     }
 
     onMounted(() => {
-      registerLanguageCallback()
-      executeApi() // 初始加载
+      unsubscribe = languageStore.onLanguageChange(executeApi)
+      executeApi()
     })
 
-    onUnmounted(() => {
-      if (unregisterCallback.value) {
-        unregisterCallback.value()
-        unregisterCallback.value = null
-      }
+    // 缓存页面在重新显示时才同步语言，避免后台详情页同时发起请求。
+    onActivated(() => {
+      unsubscribe ??= languageStore.onLanguageChange(executeApi)
+      if (requestedLanguage !== languageStore.currentLanguage) executeApi()
     })
+    onDeactivated(stopListening)
+    onUnmounted(stopListening)
 
     return {
       data,

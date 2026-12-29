@@ -4,14 +4,16 @@
     <Container type="extra-wide">
       <div class="flex justify-between items-start">
         <div class="flex flex-col">
-          <img src="@/assets/images/footer/logo.png" alt="logo" class="h-10 w-auto">
-          <span @click="showDisclaimer"
+          <RouterLink to="/" :aria-label="t('nav.home')" class="self-start">
+            <img src="@/assets/images/footer/logo.png" alt="" class="h-10 w-auto">
+          </RouterLink>
+          <button type="button" @click="showDisclaimer"
             class="text-white border-b w-30 border-white pb-4 inline-flex items-center gap-2 cursor-pointer hover:text-gray-200 transition-colors duration-200 mt-10">
             {{ t('footer.btn') }}
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
-          </span>
+          </button>
         </div>
         <div class="flex-1  px-20  text-white opacity-60 ">
           <p class="mb-4 text-algin-justify" v-if="title">{{ t(title) }}</p>
@@ -19,7 +21,7 @@
         </div>
         <div class="flex items-center justify-end gap-4">
           <div class="text-right">
-            <p class="text-[#A37B24] text-2xl">Contact Us</p>
+            <RouterLink to="/contact" class="block hover:underline text-[#A37B24] text-2xl">Contact Us</RouterLink>
             <p class="text-white">{{ t('footer.contactUs') }}</p>
           </div>
           <img src="@/assets/images/footer/code.png" alt="" srcset="" class="h-30 w-30">

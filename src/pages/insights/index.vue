@@ -38,89 +38,95 @@
           </p>
         </div>
       </Container>
-      <!-- 第一个洞察研究区域 -->
-      <div class="bg-[#EBEFF4] " v-if="articles && articles.length > 0">
-        <Container type="extra-wide">
-          <div class="px-10 py-10 flex flex-row items-center gap-24 relative mb-40">
-            <div class="">
-              <img src="@/assets/images/insights/new.png" alt="" srcset="" class="h-10 w-auto object-cover mb-4">
-              <p class="text-4xl font-bold mb-10 line-clamp-2">{{
-                articles[0].title }}</p>
-              <p class="text-2xl mb-12">{{
-                dayjs.unix(articles[0].publishDate).format('YYYY-MM-DD') }}</p>
-              <p class="text-xl mb-12 leading-relaxed line-clamp-4  text-algin-justify">
-                {{
-                  articles[0].abstract }}</p>
-              <div
-                class="inline-flex items-center py-1 px-6 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer"
-                @click="handleClick(articles[0].articleCode)">
-                <span>{{ t('pages.insights.articles[0].linkText') }}</span>
-                <svg class="w-6 h-9 text-[#A37B24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
-              </div>
-            </div>
-
-            <img :src="articles[0].conver" alt="" srcset=""
-              class="w-199 h-155 object-cover translate-y-30 -translate-x-8">
-
-          </div>
-        </Container>
+      <div v-if="error" class="text-center py-10" role="alert">
+        {{ t('common.error') }}
+        <button class="ml-4 underline" @click="refresh">{{ t('common.retry') }}</button>
       </div>
-      <!-- 第二个洞察研究区域 -->
-      <div class="relative my-60" v-if="articles && articles.length > 1">
-        <Container type="extra-wide">
-          <div class="flex justify-end items-end">
-            <img :src="articles[1].conver" alt="" srcset="" class="w-199 h-155 object-cover" v-if="articles[1].conver">
-            <div class="flex-1 px-20 py-10 bg-[#EBEFF4] h-130">
-              <p class="text-4xl font-bold mb-10 line-clamp-2">{{
-                articles[1].title }}</p>
-              <p class="text-2xl mb-12">{{
-                dayjs.unix(articles[1].publishDate).format('YYYY-MM-DD') }}</p>
-              <p class="text-xl mb-12 leading-relaxed line-clamp-4  text-algin-justify">
-                {{
-                  articles[1].abstract }}</p>
-              <div
-                class="inline-flex items-center py-1 px-4 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer"
-                @click="handleClick(articles[1].articleCode)">
-                <span>{{ t('pages.insights.articles[0].linkText') }}</span>
-                <svg class="w-6 h-9 text-[#A37B24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
+      <p v-else-if="!articles" class="text-center py-10" role="status">{{ t('common.loading') }}</p>
+      <template v-else>
+        <div class="bg-[#EBEFF4] " v-if="articles.length > 0">
+          <Container type="extra-wide">
+            <RouterLink class="group px-10 py-10 flex flex-row items-center gap-24 relative mb-40"
+              :to="{ name: 'insightsDetail', query: { code: articles[0].articleCode } }" :aria-label="articles[0].title">
+              <div class="">
+                <img src="@/assets/images/insights/new.png" alt="" srcset="" class="h-10 w-auto object-cover mb-4">
+                <p class="text-4xl font-bold mb-10 line-clamp-2">{{
+                  articles[0].title }}</p>
+                <p class="text-2xl mb-12">{{
+                  dayjs.unix(Number(articles[0].publishDate)).format('YYYY-MM-DD') }}</p>
+                <p class="text-xl mb-12 leading-relaxed line-clamp-4  text-algin-justify">
+                  {{
+                    articles[0].abstract }}</p>
+                <div
+                  class="inline-flex items-center py-1 px-6 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer">
+                  <span>{{ t('pages.insights.articles[0].linkText') }}</span>
+                  <svg class="w-6 h-9 text-[#A37B24] motion-safe:transition-transform motion-safe:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
               </div>
-            </div>
-          </div>
-        </Container>
-      </div>
-      <!-- 第三个洞察研究区域 -->
-      <div class="bg-[#EBEFF4]" v-if="articles && articles.length > 2">
-        <Container type="extra-wide">
-          <div class="px-10 py-10 flex flex-row items-center gap-24 relative">
-            <div class="">
-              <p class="text-4xl font-bold mb-10 line-clamp-2">{{
-                articles[2].title }}</p>
-              <p class="text-2xl mb-12">{{
-                dayjs.unix(articles[2].publishDate).format('YYYY-MM-DD') }}</p>
-              <p class="text-xl mb-12 leading-relaxed line-clamp-4  text-algin-justify">
-                {{
-                  articles[2].abstract }}</p>
-              <div
-                class="inline-flex items-center py-1 px-6 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer"
-                @click="handleClick(articles[2].articleCode)">
-                <span>{{ t('pages.insights.articles[0].linkText') }}</span>
-                <svg class="w-6 h-9 text-[#A37B24]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                </svg>
+
+              <img :src="articles[0].conver" alt="" srcset=""
+                class="w-199 h-155 object-cover translate-y-30 -translate-x-8">
+
+            </RouterLink>
+          </Container>
+        </div>
+        <!-- 第二个洞察研究区域 -->
+        <div class="relative my-60" v-if="articles.length > 1">
+          <Container type="extra-wide">
+            <RouterLink class="group flex justify-end items-end"
+              :to="{ name: 'insightsDetail', query: { code: articles[1].articleCode } }" :aria-label="articles[1].title">
+              <img :src="articles[1].conver" alt="" srcset="" class="w-199 h-155 object-cover" v-if="articles[1].conver">
+              <div class="flex-1 px-20 py-10 bg-[#EBEFF4] h-130">
+                <p class="text-4xl font-bold mb-10 line-clamp-2">{{
+                  articles[1].title }}</p>
+                <p class="text-2xl mb-12">{{
+                  dayjs.unix(Number(articles[1].publishDate)).format('YYYY-MM-DD') }}</p>
+                <p class="text-xl mb-12 leading-relaxed line-clamp-4  text-algin-justify">
+                  {{
+                    articles[1].abstract }}</p>
+                <div
+                  class="inline-flex items-center py-1 px-4 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer">
+                  <span>{{ t('pages.insights.articles[0].linkText') }}</span>
+                  <svg class="w-6 h-9 text-[#A37B24] motion-safe:transition-transform motion-safe:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
               </div>
-            </div>
+            </RouterLink>
+          </Container>
+        </div>
+        <!-- 第三个洞察研究区域 -->
+        <div class="bg-[#EBEFF4]" v-if="articles.length > 2">
+          <Container type="extra-wide">
+            <RouterLink class="group px-10 py-10 flex flex-row items-center gap-24 relative"
+              :to="{ name: 'insightsDetail', query: { code: articles[2].articleCode } }" :aria-label="articles[2].title">
+              <div class="">
+                <p class="text-4xl font-bold mb-10 line-clamp-2">{{
+                  articles[2].title }}</p>
+                <p class="text-2xl mb-12">{{
+                  dayjs.unix(Number(articles[2].publishDate)).format('YYYY-MM-DD') }}</p>
+                <p class="text-xl mb-12 leading-relaxed line-clamp-4  text-algin-justify">
+                  {{
+                    articles[2].abstract }}</p>
+                <div
+                  class="inline-flex items-center py-1 px-6 gap-8 mt-6 bg-[#072867] text-white text-base cursor-pointer">
+                  <span>{{ t('pages.insights.articles[0].linkText') }}</span>
+                  <svg class="w-6 h-9 text-[#A37B24] motion-safe:transition-transform motion-safe:group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                  </svg>
+                </div>
+              </div>
 
-            <img :src="articles[2].conver" alt="" srcset=""
-              class="w-199 h-155 object-cover -translate-y-30 -translate-x-8">
+              <img :src="articles[2].conver" alt="" srcset=""
+                class="w-199 h-155 object-cover -translate-y-30 -translate-x-8">
 
-          </div>
-        </Container>
+            </RouterLink>
+          </Container>
 
-      </div>
+        </div>
+      </template>
     </section>
   </PageWrapper>
 </template>
@@ -132,22 +138,24 @@ import Container from '@/components/Container.vue'
 import dayjs from 'dayjs'
 import { useCustomApiWithAutoRefresh } from '@/utils/useAutoRefreshApi'
 import api from '@/utils/http'
-import router from '@/router'
+
+defineOptions({ name: 'InsightsList' })
+interface Insight {
+  articleCode: string
+  title: string
+  publishDate: string
+  abstract: string
+  conver: string
+}
 
 const { t } = useI18n()
-const { data: articles } = useCustomApiWithAutoRefresh<any[]>(() => api.get({
+const { data: articles, error, refresh } = useCustomApiWithAutoRefresh<Insight[]>(() => api.get({
   url: '/article/list',
   params: {
     column: 'insights',
     count: 3
   }
 }))
-
-const handleClick = (code: string) => {
-
-
-  router.push({ name: 'insightsDetail', query: { code } })
-}
 
 </script>
 
